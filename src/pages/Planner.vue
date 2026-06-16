@@ -2,7 +2,10 @@
   <main class="page">
     <h1>行程编排</h1>
     <section class="band">
-      <p class="muted">拖拽排序由 SortableJS 接管；预算计算会同步影响详情页。</p>
+      <div class="toolbar">
+        <p class="muted">拖拽排序由 SortableJS 接管；预算计算会同步影响详情页。</p>
+        <el-button type="primary" :disabled="daySpots.length <= 2" @click="handleOptimize">一键优化路线</el-button>
+      </div>
       <div ref="listEl">
         <SpotMiniCard v-for="spot in daySpots" :key="spot.id" :spot="spot" />
       </div>
@@ -26,6 +29,9 @@ const tripId = String(route.params.tripId);
 const dayIndex = Number(route.params.dayIndex || 1);
 const day = computed(() => dayPlanStore.ensureDay(tripId, dayIndex));
 const daySpots = computed(() => day.value.items.map((item) => spotStore.spots.find((spot) => spot.id === item.spot_id)).filter(Boolean) as any[]);
+const handleOptimize = () => {
+  dayPlanStore.optimizeDayRoute(tripId, dayIndex);
+};
 onMounted(() => {
   if (listEl.value) {
     new Sortable(listEl.value, {

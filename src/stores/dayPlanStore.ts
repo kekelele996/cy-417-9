@@ -3,6 +3,8 @@ import type { DayPlan, DayPlanItem } from '../models/dayPlan';
 import { dayPlanApi } from '../api/dayPlanApi';
 import { messages } from '../constants/messages';
 import { toast } from '../utils/message';
+import { useSpotStore } from './spotStore';
+import { optimizeRoute } from '../utils/routeOptimizer';
 
 export const useDayPlanStore = defineStore('dayPlan', {
   state: () => ({ dayPlans: dayPlanApi.list() as DayPlan[] }),
@@ -27,6 +29,29 @@ export const useDayPlanStore = defineStore('dayPlan', {
       const [moved] = day.items.splice(from, 1);
       if (moved) day.items.splice(to, 0, moved);
       dayPlanApi.save(this.dayPlans);
+    },
+    optimizeDayRoute(tripId: string, dayIndex: number) {
+      const day = this.ensureDay(tripId, dayIndex);
+      if (day.items.length <= 2) return;
+
+      const spotStore = useSpotStore();
+      const spots = day.items
+        .map((item) => spotStore.spots.find((spot) => spot.id === item.spot_id))
+        .filter(Boolean) as any[];
+
+      if (spots.length <= 2) return;
+
+      const optimizedSpots = optimizeRoute(spots);
+      const optimizedItems: DayPlanItem[] = [];
+
+      for (const spot of optimizedSpots) {
+        const item = day.items.find((item) => item.spot_id === spot.id);
+        if (item) optimizedItems.push(item);
+      }
+
+      day.items = optimizedItems;
+      dayPlanApi.save(this.dayPlans);
+      toast.ok(messages.routeOptimized);
     },
   },
 });

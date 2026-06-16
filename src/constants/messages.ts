@@ -6,5 +6,6 @@ export const messages = {
   emptySpots: '没有符合条件的景点。',
   budgetExceeded: '预算可能超支，请调整景点或交通方式',
   storageRecovered: '本地数据已恢复',
+  routeOptimized: '路线已优化，按地理位置顺道排列',
 };
 
